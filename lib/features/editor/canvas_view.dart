@@ -207,6 +207,15 @@ class _Preview extends CustomPainter {
       b.width * scale,
       b.height * scale,
     );
+    // Empty captions draw no text but still take taps, so show where they are.
+    final faint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = accent.withValues(alpha: 0.5);
+    for (final empty in state.project.captions) {
+      if (empty.text.trim().isEmpty) {
+        canvas.drawRect(scaled(layout.captionBox(empty)), faint);
+      }
+    }
     final caption = state.caption;
     if (caption != null) {
       canvas.drawRect(scaled(layout.captionBox(caption)), outline);

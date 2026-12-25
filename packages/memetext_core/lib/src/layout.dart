@@ -119,12 +119,15 @@ MemeLayout layoutMeme(MemeProject project, PixelSize source) {
   final top = (crop.height * project.topBand).roundToDouble();
   final bottom = (crop.height * project.bottomBand).roundToDouble();
   final picture = Box(0, top, crop.width, crop.height);
+  // A very wide or tall picture must not be eaten up by the gaps.
+  final gap =
+      math.min(project.gap * crop.width, math.min(crop.width, crop.height) / 4);
   return MemeLayout._(
     PixelSize(crop.width, top + crop.height + bottom),
     picture,
     Box(0, 0, crop.width, top),
     Box(0, picture.bottom, crop.width, bottom),
-    List.unmodifiable(splitCells(picture, project.panels.length, project.layout,
-        gap: project.gap * crop.width)),
+    List.unmodifiable(
+        splitCells(picture, project.panels.length, project.layout, gap: gap)),
   );
 }

@@ -51,7 +51,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _save() async {
-    if (_busy) return;
+    if (_busy || _leaving) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = true);
     try {
@@ -81,7 +81,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     return PopScope(
       canPop: !ready,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leave();
+        // Leaving mid-save would pop the finished page instead of the editor.
+        if (!didPop && !_busy) _leave();
       },
       child: Scaffold(
         appBar: AppBar(

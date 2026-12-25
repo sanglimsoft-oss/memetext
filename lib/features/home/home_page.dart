@@ -133,7 +133,13 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
     if (sure != true || !mounted) return;
-    await _store.delete(id);
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.tr('Could not delete.', '삭제하지 못했습니다.');
+    try {
+      await _store.delete(id);
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
     if (mounted) ref.invalidate(recentProjectsProvider);
   }
 
@@ -225,6 +231,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                             thumbnail,
                             fit: BoxFit.contain,
                             gaplessPlayback: true,
+                            errorBuilder: (_, _, _) =>
+                                const Icon(Icons.image_outlined, size: 40),
                           ),
                         InkWell(
                           onTap: () => _open(work.id),

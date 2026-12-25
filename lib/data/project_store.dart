@@ -62,13 +62,17 @@ class FileProjectStore implements ProjectStore {
       final json = File('${entry.path}/${MemeProject.fileName}');
       if (!await json.exists()) continue;
       final thumb = File('${entry.path}/thumb.png');
-      result.add(
-        ProjectSummary(
-          entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
-          await json.lastModified(),
-          await thumb.exists() ? await thumb.readAsBytes() : null,
-        ),
-      );
+      try {
+        result.add(
+          ProjectSummary(
+            entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+            await json.lastModified(),
+            await thumb.exists() ? await thumb.readAsBytes() : null,
+          ),
+        );
+      } on FileSystemException {
+        // One unreadable work must not hide the others.
+      }
     }
     result.sort((a, b) => b.updated.compareTo(a.updated));
     return result;
