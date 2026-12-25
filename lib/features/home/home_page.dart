@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memetext_core/memetext_core.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/app_info.dart';
 import '../../core/l10n.dart';
@@ -159,6 +160,22 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ],
       ),
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.add_photo_alternate_outlined,
+          tooltip: context.tr('New from a photo', '사진으로 새로 만들기'),
+          onPressed: () => _create(_fromPhoto),
+        ),
+        title: context.tr('Pick a photo', '사진 고르기'),
+        onTap: () => _create(_fromPhoto),
+        trailing: (recent.value?.isEmpty ?? true)
+            ? null
+            : IconButton(
+                tooltip: context.tr('Continue last work', '마지막 작업 이어 하기'),
+                icon: const Icon(Icons.history),
+                onPressed: () => _open(recent.value!.first.id),
+              ),
+      ),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -167,18 +184,15 @@ class _HomePageState extends ConsumerState<HomePage> {
               sliver: SliverList.list(
                 children: [
                   if (_busy) const LinearProgressIndicator(),
-                  FilledButton.icon(
-                    onPressed: () => _create(_fromPhoto),
-                    icon: const Icon(Icons.photo_outlined),
-                    label: Text(context.tr('Pick a photo', '사진 고르기')),
+                  SizedBox(
+                    height: 60 + MediaQuery.textScalerOf(context).scale(28),
+                    child: SlTile(
+                      icon: Icons.grid_view,
+                      label: context.tr('Blank layout', '빈 레이아웃 고르기'),
+                      onTap: _busy ? null : _blank,
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : _blank,
-                    icon: const Icon(Icons.grid_view),
-                    label: Text(context.tr('Blank layout', '빈 레이아웃 고르기')),
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: SlGap.l),
                   Text(
                     context.tr('Recent', '최근 작업'),
                     style: Theme.of(context).textTheme.titleMedium,
@@ -219,7 +233,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     color: Theme.of(context)
                         .colorScheme
                         .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: slCorners,
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
                       fit: StackFit.expand,

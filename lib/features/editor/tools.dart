@@ -84,10 +84,10 @@ class _Swatches extends StatelessWidget {
                   margin: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: Color(color),
-                    borderRadius: BorderRadius.circular(6),
+                    shape: BoxShape.circle,
                     border: Border.all(
                       color: color == selected
-                          ? scheme.tertiary
+                          ? scheme.primary
                           : scheme.outlineVariant,
                       width: color == selected ? 3 : 1,
                     ),
@@ -101,33 +101,34 @@ class _Swatches extends StatelessWidget {
   }
 }
 
+/// A caption as it starts out; [y] places it on the top or bottom.
+Caption newCaption(EditorState state, {double? y}) {
+  final project = state.project;
+  final total = 1 + project.topBand + project.bottomBand;
+  // Text placed on a margin band sits inside it, in the contrasting color.
+  final band = y == null
+      ? 0.0
+      : y < 0.5
+      ? project.topBand / total
+      : project.bottomBand / total;
+  final onBand = band > 0.05;
+  final lightBand = Color(project.bandColor).computeLuminance() > 0.5;
+  return Caption(
+    id: newId(),
+    y: onBand ? (y! < 0.5 ? band / 2 : 1 - band / 2) : y ?? 0.5,
+    height: onBand ? math.min(band, 1) : 0.2,
+    fontFamily: captionFonts.first.family,
+    fontSize: 0.11,
+    color: onBand && lightBand ? 0xFF000000 : 0xFFFFFFFF,
+    outlineWidth: onBand ? 0 : 0.08,
+  );
+}
+
 /// Adding captions and styling the selected one.
 class TextTools extends ConsumerWidget {
   const TextTools(this.id, {super.key});
 
   final String id;
-
-  Caption _new(EditorState state, {double? y}) {
-    final project = state.project;
-    final total = 1 + project.topBand + project.bottomBand;
-    // Text placed on a margin band sits inside it, in the contrasting color.
-    final band = y == null
-        ? 0.0
-        : y < 0.5
-        ? project.topBand / total
-        : project.bottomBand / total;
-    final onBand = band > 0.05;
-    final lightBand = Color(project.bandColor).computeLuminance() > 0.5;
-    return Caption(
-      id: newId(),
-      y: onBand ? (y! < 0.5 ? band / 2 : 1 - band / 2) : y ?? 0.5,
-      height: onBand ? math.min(band, 1) : 0.2,
-      fontFamily: captionFonts.first.family,
-      fontSize: 0.11,
-      color: onBand && lightBand ? 0xFF000000 : 0xFFFFFFFF,
-      outlineWidth: onBand ? 0 : 0.08,
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,7 +142,7 @@ class TextTools extends ConsumerWidget {
     );
 
     Widget add(String label, double? y) => OutlinedButton.icon(
-      onPressed: () => controller.addCaption(_new(state, y: y)),
+      onPressed: () => controller.addCaption(newCaption(state, y: y)),
       icon: const Icon(Icons.add, size: 18),
       label: Text(label),
     );
@@ -308,10 +309,7 @@ class _CaptionFieldState extends State<_CaptionField> {
     controller: _controller,
     minLines: 1,
     maxLines: 3,
-    decoration: InputDecoration(
-      labelText: context.tr('Text', '문구'),
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: context.tr('Text', '문구')),
     onChanged: widget.onChanged,
   );
 }

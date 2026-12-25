@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/l10n.dart';
 import '../../data/media.dart';
@@ -43,6 +44,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     }
   }
 
+  void _addText() {
+    _controller.addCaption(newCaption(ref.read(editorProvider(widget.id))));
+    setState(() => _tab = _Tab.text);
+  }
+
   Future<void> _leave() async {
     if (_leaving) return;
     _leaving = true;
@@ -76,7 +82,14 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(editorProvider(widget.id));
+    // A drag changes only the project, which the picture and the tools watch
+    // themselves; the page around them stays as it is.
+    ref.watch(
+      editorProvider(widget.id).select(
+        (s) => (s.loading, s.failed, s.saveFailed, s.canUndo, s.canRedo),
+      ),
+    );
+    final state = ref.read(editorProvider(widget.id));
     final ready = !state.loading && !state.failed;
     return PopScope(
       canPop: !ready,
@@ -98,11 +111,6 @@ class _EditorPageState extends ConsumerState<EditorPage> {
               icon: const Icon(Icons.redo),
               onPressed: state.canRedo ? _controller.redo : null,
             ),
-            IconButton(
-              tooltip: context.tr('Save', '저장'),
-              icon: const Icon(Icons.save_alt),
-              onPressed: ready && !_busy ? _save : null,
-            ),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(2),
@@ -112,6 +120,21 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           ),
         ),
         body: SafeArea(child: _body(context, state)),
+        bottomNavigationBar: ActionDock(
+          action: ActionDot(
+            icon: Icons.save_alt,
+            tooltip: context.tr('Save', '저장'),
+            onPressed: ready && !_busy ? _save : null,
+          ),
+          title: context.tr('Save', '저장'),
+          caption: 'PNG',
+          onTap: ready && !_busy ? _save : null,
+          trailing: IconButton(
+            tooltip: context.tr('Add text', '글 추가'),
+            icon: const Icon(Icons.add_comment_outlined),
+            onPressed: ready ? _addText : null,
+          ),
+        ),
       ),
     );
   }
@@ -139,7 +162,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
               .read(editorProvider(widget.id))
               .project
               .panels[index];
-          if (!state.images.containsKey(panel.image)) _pick(index);
+          final images = ref.read(editorProvider(widget.id)).images;
+          if (!images.containsKey(panel.image)) _pick(index);
         },
       ),
     );
@@ -153,26 +177,26 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             ),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: SegmentedButton<_Tab>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: _Tab.text,
-                label: Text(context.tr('Text', '문구')),
-              ),
-              ButtonSegment(
-                value: _Tab.photo,
-                label: Text(context.tr('Photo', '사진')),
-              ),
-              ButtonSegment(
-                value: _Tab.layout,
-                label: Text(context.tr('Layout', '레이아웃')),
-              ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: SlGap.m,
+            vertical: SlGap.xs,
+          ),
+          child: Row(
+            spacing: SlGap.s,
+            children: [
+              for (final (tab, label) in [
+                (_Tab.text, context.tr('Text', '문구')),
+                (_Tab.photo, context.tr('Photo', '사진')),
+                (_Tab.layout, context.tr('Layout', '레이아웃')),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _tab == tab,
+                  onSelected: (_) => setState(() => _tab = tab),
+                ),
             ],
-            selected: {_tab},
-            onSelectionChanged: (s) => setState(() => _tab = s.single),
           ),
         ),
         Expanded(

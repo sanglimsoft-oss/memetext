@@ -171,7 +171,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                   state,
                   layout,
                   scale,
-                  Theme.of(context).colorScheme.tertiary,
+                  Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),
