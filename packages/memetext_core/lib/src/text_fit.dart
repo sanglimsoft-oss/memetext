@@ -119,9 +119,14 @@ FittedText fitText(
     throw ArgumentError('need lineHeight > 0 and splitGain >= 1');
   }
 
+  // The searches below revisit the same sizes, so each line is measured once.
+  final widths = <(String, double), double>{};
+  double measureOnce(String line, double size) =>
+      widths[(line, size)] ??= measure(line, size);
+
   // Only words of at least `splittable` characters may be split.
   FittedText? attempt(double size, num splittable) {
-    final wrapped = _wrap(text, box.width, size, measure);
+    final wrapped = _wrap(text, box.width, size, measureOnce);
     final shortest = wrapped.shortestSplit;
     if (wrapped.overflow || (shortest != null && shortest < splittable)) {
       return null;
@@ -157,7 +162,7 @@ FittedText fitText(
   }
   return split ??
       largest(0) ??
-      FittedText(minSize, _wrap(text, box.width, minSize, measure).lines,
+      FittedText(minSize, _wrap(text, box.width, minSize, measureOnce).lines,
           fits: false);
 }
 
