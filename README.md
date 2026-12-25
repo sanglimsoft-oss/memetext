@@ -5,6 +5,10 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 밈 문구
 Put captions on your own photos and save them. No watermark, no account, no ads,
 no network: everything stays on the device.
 
+| Works | Captions | Layout |
+|---|---|---|
+| <img src="docs/home.png" width="240" alt="Recent memes and blank layouts"> | <img src="docs/editor.png" width="240" alt="Picture with top and bottom captions"> | <img src="docs/layout.png" width="240" alt="Panel layouts and margin bands"> |
+
 - Pick a photo and crop it (original, 1:1, 4:5, 16:9) by dragging and pinching
 - Top, bottom and free-position captions with five fonts, size, color and outline
 - White (or colored) margin bands

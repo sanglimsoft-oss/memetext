@@ -147,6 +147,10 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final recent = ref.watch(recentProjectsProvider);
+    // A phone on its side has little height: keep recent works in view.
+    final short = MediaQuery.sizeOf(context).height < 500;
+    final blank = _busy ? null : _blank;
+    final blankLabel = context.tr('Blank layout', '빈 레이아웃 고르기');
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr(AppInfo.nameEn, AppInfo.nameKo)),
@@ -180,19 +184,31 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                short ? SlGap.s : 16,
+                16,
+                short ? SlGap.s : 16,
+              ),
               sliver: SliverList.list(
                 children: [
                   if (_busy) const LinearProgressIndicator(),
-                  SizedBox(
-                    height: 60 + MediaQuery.textScalerOf(context).scale(28),
-                    child: SlTile(
-                      icon: Icons.grid_view,
-                      label: context.tr('Blank layout', '빈 레이아웃 고르기'),
-                      onTap: _busy ? null : _blank,
+                  if (short)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.grid_view),
+                      label: Text(blankLabel),
+                      onPressed: blank,
+                    )
+                  else
+                    SizedBox(
+                      height: 60 + MediaQuery.textScalerOf(context).scale(28),
+                      child: SlTile(
+                        icon: Icons.grid_view,
+                        label: blankLabel,
+                        onTap: blank,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: SlGap.l),
+                  SizedBox(height: short ? SlGap.s : SlGap.l),
                   Text(
                     context.tr('Recent', '최근 작업'),
                     style: Theme.of(context).textTheme.titleMedium,
@@ -220,8 +236,10 @@ class _HomePageState extends ConsumerState<HomePage> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 180,
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: short ? 130 : 180,
+                  // Room for the delete button under the picture, not on it.
+                  childAspectRatio: 0.8,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
                 ),
@@ -235,36 +253,42 @@ class _HomePageState extends ConsumerState<HomePage> {
                         .surfaceContainerHighest,
                     borderRadius: slCorners,
                     clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        if (thumbnail == null)
-                          const Icon(Icons.image_outlined, size: 40)
-                        else
-                          Image.memory(
-                            thumbnail,
-                            fit: BoxFit.contain,
-                            gaplessPlayback: true,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.image_outlined, size: 40),
-                          ),
-                        InkWell(
-                          onTap: () => _open(work.id),
-                          child: Semantics(
-                            label: context.tr(
-                              'Open work ${i + 1}',
-                              '${i + 1}번 작업 열기',
-                            ),
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (thumbnail == null)
+                                const Icon(Icons.image_outlined, size: 40)
+                              else
+                                Image.memory(
+                                  thumbnail,
+                                  fit: BoxFit.contain,
+                                  gaplessPlayback: true,
+                                  errorBuilder: (_, _, _) => const Icon(
+                                    Icons.image_outlined,
+                                    size: 40,
+                                  ),
+                                ),
+                              InkWell(
+                                onTap: () => _open(work.id),
+                                child: Semantics(
+                                  label: context.tr(
+                                    'Open work ${i + 1}',
+                                    '${i + 1}번 작업 열기',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: IconButton.filledTonal(
-                            tooltip: context.tr('Delete', '삭제'),
-                            icon: const Icon(Icons.delete_outline, size: 18),
-                            onPressed: () => _delete(work.id),
-                          ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: context.tr('Delete', '삭제'),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          onPressed: () => _delete(work.id),
                         ),
                       ],
                     ),
