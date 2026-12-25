@@ -48,14 +48,35 @@ TextPainter _line(String text, TextStyle style) => TextPainter(
   maxLines: 1,
 )..layout();
 
-void _paintCaption(Canvas canvas, Caption caption, MemeLayout layout) {
-  if (caption.text.isEmpty) return;
-  final fitted = fitCaption(caption, layout.size, (line, size) {
+/// Fitting measures many candidate lines, and a drag redraws every caption on
+/// each frame without changing any of these.
+final _fitted = <Object, FittedText>{};
+
+FittedText _fit(Caption caption, PixelSize image) {
+  final key = (
+    caption.displayText,
+    caption.fontFamily,
+    caption.fontSize,
+    caption.width,
+    caption.height,
+    caption.outlineWidth,
+    image.width,
+    image.height,
+  );
+  final cached = _fitted[key];
+  if (cached != null) return cached;
+  if (_fitted.length >= 64) _fitted.remove(_fitted.keys.first);
+  return _fitted[key] = fitCaption(caption, image, (line, size) {
     final painter = _line(line, _style(caption, size));
     final width = painter.width;
     painter.dispose();
     return width;
   }, lineHeight: _lineHeight);
+}
+
+void _paintCaption(Canvas canvas, Caption caption, MemeLayout layout) {
+  if (caption.text.isEmpty) return;
+  final fitted = _fit(caption, layout.size);
   final box = layout.captionBox(caption);
   final size = fitted.fontSize;
   final outline = caption.outlineWidth * size;
