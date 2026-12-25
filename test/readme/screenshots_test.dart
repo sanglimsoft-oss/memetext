@@ -47,6 +47,13 @@ class _Store implements ProjectStore {
 
   @override
   Future<void> delete(String id) async => works.remove(id);
+
+  @override
+  Future<String> duplicate(String id) async {
+    final copy = '${id}_copy';
+    works[copy] = works[id]!;
+    return copy;
+  }
 }
 
 /// A drawn landscape standing in for the user's photo.

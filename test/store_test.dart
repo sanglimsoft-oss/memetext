@@ -27,6 +27,20 @@ void main() {
     expect(await second.readImage('1', image), [1, 2, 3]);
   });
 
+  test('a duplicate has its own copy of the work and pictures', () async {
+    final store = open();
+    final image = await store.addImage('1', Uint8List.fromList([1, 2, 3]));
+    final project = MemeProject(panels: [Panel(image: image)]);
+    await store.write('1', project);
+
+    final copy = await store.duplicate('1');
+    await store.delete('1');
+
+    expect((await store.list()).single.id, copy);
+    expect(await store.read(copy), project);
+    expect(await store.readImage(copy, image), [1, 2, 3]);
+  });
+
   test('damaged data is reported as an exception, not a crash', () async {
     final file = File('${root.path}/projects/1/meme.json');
     await file.create(recursive: true);

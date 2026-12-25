@@ -14,6 +14,7 @@ no network: everything stays on the device.
 - White (or colored) margin bands
 - Split layouts of two to four panels
 - Save to the photo library or share; recent works stay editable
+- Duplicate a saved work to reuse its layout
 - English and Korean, light and dark
 
 Fonts in `assets/fonts/` (Anton, Black Han Sans, Do Hyeon, Nanum Gothic) are

@@ -29,6 +29,9 @@ abstract class ProjectStore {
   /// Drops pictures that [project] no longer uses.
   Future<void> prune(String id, MemeProject project);
   Future<void> delete(String id);
+
+  /// Copies a work with its pictures and returns the new id.
+  Future<String> duplicate(String id);
 }
 
 String newId() => DateTime.now().microsecondsSinceEpoch.toString();
@@ -131,6 +134,35 @@ class FileProjectStore implements ProjectStore {
   Future<void> delete(String id) async {
     final dir = await _dir(id);
     if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  @override
+  Future<String> duplicate(String id) async {
+    final copy = newId();
+    final from = await _dir(id), to = await _dir(copy);
+    await to.create(recursive: true);
+    try {
+      File? project;
+      await for (final entry in from.list()) {
+        final name = entry.uri.pathSegments.last;
+        if (entry is! File || name.endsWith('.tmp')) continue;
+        if (name == MemeProject.fileName) {
+          project = entry;
+        } else {
+          await entry.copy('${to.path}/$name');
+        }
+      }
+      // Written last and afresh: the copy is listed only once it is complete,
+      // and sorts as the newest work.
+      await _replace(
+        await _file(copy, MemeProject.fileName),
+        await project!.readAsBytes(),
+      );
+    } catch (_) {
+      await to.delete(recursive: true);
+      rethrow;
+    }
+    return copy;
   }
 }
 

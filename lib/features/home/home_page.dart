@@ -144,6 +144,17 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (mounted) ref.invalidate(recentProjectsProvider);
   }
 
+  Future<void> _duplicate(String id) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.tr('Could not duplicate.', '복제하지 못했습니다.');
+    try {
+      await _store.duplicate(id);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+    if (mounted) ref.invalidate(recentProjectsProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final recent = ref.watch(recentProjectsProvider);
@@ -238,7 +249,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: short ? 130 : 180,
-                  // Room for the delete button under the picture, not on it.
+                  // Room for the buttons under the picture, not on it.
                   childAspectRatio: 0.8,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
@@ -284,11 +295,22 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ],
                           ),
                         ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: context.tr('Delete', '삭제'),
-                          icon: const Icon(Icons.delete_outline, size: 18),
-                          onPressed: () => _delete(work.id),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: context.tr('Duplicate', '복제'),
+                              icon: const Icon(Icons.copy_outlined, size: 18),
+                              onPressed: () => _duplicate(work.id),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: context.tr('Delete', '삭제'),
+                              icon: const Icon(Icons.delete_outline, size: 18),
+                              onPressed: () => _delete(work.id),
+                            ),
+                          ],
                         ),
                       ],
                     ),
