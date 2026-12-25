@@ -2,7 +2,18 @@
 
 Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 밈 문구 편집기
 
-**Status:** in development. The app screens are not finished yet.
+Put captions on your own photos and save them. No watermark, no account, no ads,
+no network: everything stays on the device.
+
+- Pick a photo and crop it (original, 1:1, 4:5, 16:9) by dragging and pinching
+- Top, bottom and free-position captions with five fonts, size, color and outline
+- White (or colored) margin bands
+- Split layouts of two to four panels
+- Save to the photo library or share; recent works stay editable
+- English and Korean, light and dark
+
+Fonts in `assets/fonts/` (Anton, Black Han Sans, Do Hyeon, Nanum Gothic) are
+under the SIL Open Font License; the license texts are next to them.
 
 - `lib/` — the Flutter app
 - `packages/memetext_core/` — the logic, in pure Dart

@@ -16,6 +16,10 @@ dependencies:
   url_launcher: ^6.3.0
   memetext_core:
     path: packages/memetext_core
+  image_picker: ^1.2.4
+  gal: ^3.0.2
+  share_plus: ^13.3.1
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
@@ -24,3 +28,21 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/OFL-anton.txt
+    - assets/fonts/OFL-blackhansans.txt
+    - assets/fonts/OFL-dohyeon.txt
+    - assets/fonts/OFL-nanumgothic.txt
+  fonts:
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf
+    - family: BlackHanSans
+      fonts:
+        - asset: assets/fonts/BlackHanSans-Regular.ttf
+    - family: DoHyeon
+      fonts:
+        - asset: assets/fonts/DoHyeon-Regular.ttf
+    - family: NanumGothicEB
+      fonts:
+        - asset: assets/fonts/NanumGothic-ExtraBold.ttf

@@ -12,12 +12,27 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       supportedLocales: const [Locale('en'), Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(colorSchemeSeed: Colors.black),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.black,
-        brightness: Brightness.dark,
-      ),
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
       home: const HomePage(),
     );
   }
+}
+
+/// Neutral greys with one accent for actions and selection.
+ThemeData _theme(Brightness brightness) {
+  final accent = brightness == Brightness.light
+      ? const Color(0xFFB3401F)
+      : const Color(0xFFFF9B7A);
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: Colors.black,
+        brightness: brightness,
+        dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
+      ).copyWith(
+        primary: accent,
+        onPrimary: brightness == Brightness.light ? Colors.white : Colors.black,
+        tertiary: accent,
+      );
+  return ThemeData(colorScheme: scheme);
 }

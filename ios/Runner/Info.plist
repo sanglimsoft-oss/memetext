@@ -26,6 +26,15 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose the pictures you want to add text to. 문구를 넣을 사진을 고릅니다.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your finished picture to Photos. 완성한 이미지를 사진에 저장합니다.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ko</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
